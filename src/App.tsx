@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Menu, Settings, ChevronLeft, ChevronRight, Maximize, Minimize } from 'lucide-react'
+import { Menu, Settings, ChevronLeft, ChevronRight, Maximize, Minimize, Sparkles } from 'lucide-react'
 import Reader from './components/Reader'
 import Sidebar from './components/Sidebar'
 import SettingsPanel from './components/SettingsPanel'
@@ -35,6 +35,7 @@ function App() {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
     const [isFullscreen, setIsFullscreen] = useState(false)
     const [showFullscreenControls, setShowFullscreenControls] = useState(false)
+    const [isFixedLayout, setIsFixedLayout] = useState(false)
     const [settings, setSettings] = useState<ReaderSettings>(() => {
         const saved = localStorage.getItem('epub-settings')
         return saved ? JSON.parse(saved) : DEFAULT_SETTINGS
@@ -109,6 +110,7 @@ function App() {
             }
 
             // 3. Now set state and switch view
+            setIsFixedLayout(false)
             setFileData(book.data)
             setCurrentBook(book)
             setLocation(initialLocation)
@@ -256,10 +258,19 @@ function App() {
                             <ChevronLeft className="w-4 h-4" />
                             Biblioteca
                         </button>
-                        <div className="hidden sm:block">
+                        <div className="hidden sm:flex items-center gap-2">
                             <h1 className="text-sm font-bold tracking-tight opacity-70 truncate max-w-[200px]">
                                 {currentBook?.title || 'Lector'}
                             </h1>
+                            {isFixedLayout && (
+                                <span
+                                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-blue-500/10 text-blue-500 border border-blue-500/20"
+                                    title="Este EPUB usa diseño fijo (page a page) con animaciones CSS/JS incrustadas"
+                                >
+                                    <Sparkles className="w-3 h-3" />
+                                    Diseño fijo
+                                </span>
+                            )}
                         </div>
                     </div>
 
@@ -346,7 +357,10 @@ function App() {
                     </div>
                 </div>
 
-                <div className={`w-full h-full max-w-5xl mx-auto overflow-hidden transition-all duration-300 ${isFullscreen ? 'px-4 py-2' : 'px-4 sm:px-16 py-6'}`}>
+                <div className={`w-full h-full mx-auto overflow-hidden transition-all duration-300 ${isFixedLayout
+                    ? (isFullscreen ? 'max-w-none px-2 py-2' : 'max-w-6xl px-4 sm:px-10 py-6')
+                    : (isFullscreen ? 'max-w-5xl px-4 py-2' : 'max-w-5xl px-4 sm:px-16 py-6')
+                    }`}>
                     {fileData && (
                         <Reader
                             data={fileData}
@@ -355,6 +369,7 @@ function App() {
                             onTocLoaded={(tocData) => setToc(tocData)}
                             onProgress={(p) => setProgress(p)}
                             onChapterInfo={setChapterInfo}
+                            onLayoutDetected={setIsFixedLayout}
                             settings={settings}
                         />
                     )}
@@ -443,6 +458,7 @@ function App() {
                 onClose={() => setIsSettingsOpen(false)}
                 settings={settings}
                 onUpdateSettings={setSettings}
+                isFixedLayout={isFixedLayout}
             />
         </div>
     )

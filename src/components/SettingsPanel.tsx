@@ -11,9 +11,10 @@ interface SettingsPanelProps {
         lineHeight: number
     }
     onUpdateSettings: (newSettings: any) => void
+    isFixedLayout?: boolean
 }
 
-const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, settings, onUpdateSettings }) => {
+const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, settings, onUpdateSettings, isFixedLayout }) => {
     const panelThemes = {
         white: 'bg-white text-gray-900 border-gray-100',
         sepia: 'bg-[#fbf0d9] text-[#5b4636] border-[#e8dcc4]',
@@ -86,8 +87,15 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, settings
                         </div>
                     </div>
 
+                    {isFixedLayout && (
+                        <div className={`mb-8 px-4 py-3 rounded-2xl text-[11px] leading-relaxed border ${sectionThemes[settings.theme]}`}>
+                            Este libro usa <strong>diseño fijo</strong> (páginas con animaciones CSS/JS incrustadas).
+                            La tipografía y el interlineado están definidos por el propio EPUB y no se pueden ajustar aquí.
+                        </div>
+                    )}
+
                     {/* Font selection */}
-                    <div className="mb-10">
+                    <fieldset disabled={isFixedLayout} className={`mb-10 ${isFixedLayout ? 'opacity-40 pointer-events-none' : ''}`}>
                         <p className="text-[10px] font-bold opacity-40 uppercase tracking-widest mb-4">Tipografía</p>
                         <div className={`grid grid-cols-3 gap-2 p-1 rounded-2xl ${sectionThemes[settings.theme]}`}>
                             {fonts.map((f) => (
@@ -103,10 +111,10 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, settings
                                 </button>
                             ))}
                         </div>
-                    </div>
+                    </fieldset>
 
                     {/* Font size */}
-                    <div className="mb-10">
+                    <fieldset disabled={isFixedLayout} className={`mb-10 ${isFixedLayout ? 'opacity-40 pointer-events-none' : ''}`}>
                         <div className="flex justify-between items-center mb-4">
                             <p className="text-[10px] font-bold opacity-40 uppercase tracking-widest">Tamaño del texto</p>
                             <span className="text-xs font-bold text-blue-500">{settings.fontSize}px</span>
@@ -133,10 +141,10 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, settings
                                 <Plus className="w-5 h-5" />
                             </button>
                         </div>
-                    </div>
+                    </fieldset>
 
                     {/* Line height */}
-                    <div>
+                    <fieldset disabled={isFixedLayout} className={isFixedLayout ? 'opacity-40 pointer-events-none' : ''}>
                         <p className="text-[10px] font-bold opacity-40 uppercase tracking-widest mb-4">Interlineado</p>
                         <div className={`flex gap-2 p-1 rounded-2xl ${sectionThemes[settings.theme]}`}>
                             {[1.25, 1.5, 2.0].map((h) => (
@@ -152,7 +160,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose, settings
                                 </button>
                             ))}
                         </div>
-                    </div>
+                    </fieldset>
                 </div>
             </div>
         </>
